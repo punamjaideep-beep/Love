@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>For Aditi 💗</title>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  overflow:hidden;
+  font-family:Arial;
+  text-align:center;
+  color:white;
+}
+
+/* MAIN TEXT */
+#main{
+  position:absolute;
+  top:40%;
+  width:100%;
+  font-size:50px;
+  z-index:10;
+}
+
+/* GAME */
+#game{
+  display:none;
+  position:absolute;
+  width:100%;
+  height:100%;
+}
+
+#gameText{
+  position:absolute;
+  top:20%;
+  width:100%;
+  font-size:30px;
+}
+
+#heart{
+  position:absolute;
+  font-size:50px;
+  cursor:pointer;
+}
+
+/* MATRIX */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  display:none;
+  z-index:1;
+}
+
+/* BOOK */
+#book{
+  display:none;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:320px;
+  height:220px;
+}
+
+.page{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:white;
+  color:black;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+#p1{z-index:5;}
+#p2{z-index:4;}
+#p3{z-index:3;}
+#p4{z-index:2;}
+#p5{z-index:1;}
+
+.page.flipped{
+  transform:translateX(-350px);
+  opacity:0;
+}
+
+/* GIFT */
+#gift{
+  display:none;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:35px;
+}
+
+/* LOVE */
+#love{
+  display:none;
+  position:absolute;
+  top:40%;
+  width:100%;
+  font-size:50px;
+  color:#ff69b4;
+  text-shadow:0 0 20px #ff69b4;
+}
+
+/* FALL */
+.fall{
+  position:absolute;
+  animation:fall 4s linear infinite;
+}
+
+@keyframes fall{
+  from{transform:translateY(-10vh);}
+  to{transform:translateY(100vh);}
+}
+</style>
+
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="main">Tap to Start</div>
+
+<!-- GAME -->
+<div id="game">
+  <div id="gameText">💗 Tap the heart 5 times (0/5)</div>
+  <div id="heart">💗</div>
+</div>
+
+<div id="book">
+  <div class="page" id="p1">Aditi… mana childhood nundi manam besties kadha 💖</div>
+  <div class="page" id="p2">Nee tho unna moments anni chala special 😊</div>
+  <div class="page" id="p3">Nuvvu navvite naaku chala happiness vastundi</div>
+  <div class="page" id="p4">Slow ga ninnu ishtapadatam start ayindi</div>
+  <div class="page" id="p5">Ippudu cheppali anipistundi… 💌</div>
+</div>
+
+<div id="gift">🎁 TAP FOR SURPRISE 💗</div>
+<div id="love">💗 I LOVE YOU ADITI 💗</div>
+
+<!-- MUSIC -->
+<audio id="song1" src="https://files.catbox.moe/9v7q9x.mp3"></audio>
+<audio id="song2" src="https://files.catbox.moe/7l8f2h.mp3"></audio>
+<audio id="song3" src="https://files.catbox.moe/3xk9ab.mp3"></audio>
+
+<script>
+
+let started=false;
+
+document.body.addEventListener("click", () => {
+  if(!started){
+    started=true;
+    document.getElementById("song1").play().catch(()=>{});
+    startCountdown();
+  }
+});
+
+// COUNTDOWN
+function startCountdown(){
+  let seq=["3","2","1"];
+  let i=0;
+
+  function run(){
+    document.getElementById("main").innerText=seq[i];
+    i++;
+    if(i<3){
+      setTimeout(run,1000);
+    } else {
+      setTimeout(startGame,1000);
+    }
+  }
+  run();
+}
+
+// GAME
+let count=0;
+
+function startGame(){
+  document.getElementById("main").style.display="none";
+  document.getElementById("game").style.display="block";
+
+  moveHeart();
+
+  let heart=document.getElementById("heart");
+  let text=document.getElementById("gameText");
+
+  heart.onclick=()=>{
+    count++;
+    text.innerText="💗 Tap the heart 5 times ("+count+"/5)";
+
+    if(count>=5){
+      document.getElementById("game").style.display="none";
+      showHB();
+    } else {
+      moveHeart();
+    }
+  };
+}
+
+function moveHeart(){
+  let heart=document.getElementById("heart");
+  heart.style.left=Math.random()*80+"vw";
+  heart.style.top=Math.random()*80+"vh";
+}
+
+// 🎉 HBD FIXED
+function showHB(){
+  let main = document.getElementById("main");
+
+  main.style.display = "block";
+  main.innerText = "🎉 HAPPY BIRTHDAY ADITI 🎂";
+
+  let s1 = document.getElementById("song1");
+  s1.currentTime = 0;
+  s1.play().catch(()=>{});
+
+  startMatrix();
+
+  setTimeout(()=>{
+    document.body.onclick = () => {
+      stopMatrix();
+      showBook();
+    };
+  },2000);
+}
+
+// MATRIX
+let interval;
+function startMatrix(){
+  let c=document.getElementById("matrix");
+  c.style.display="block";
+  let ctx=c.getContext("2d");
+
+  c.width=window.innerWidth;
+  c.height=window.innerHeight;
+
+  let letters="HBDADITI";
+  let drops=Array(100).fill(1);
+
+  interval=setInterval(()=>{
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,c.width,c.height);
+
+    ctx.fillStyle="pink";
+    ctx.font="14px monospace";
+
+    for(let i=0;i<drops.length;i++){
+      ctx.fillText(letters[Math.floor(Math.random()*letters.length)],i*10,drops[i]*14);
+      if(drops[i]*14>c.height) drops[i]=0;
+      drops[i]++;
+    }
+  },50);
+}
+
+function stopMatrix(){
+  clearInterval(interval);
+  document.getElementById("matrix").style.display="none";
+}
+
+// BOOK
+function showBook(){
+  document.getElementById("main").style.display="none";
+  document.getElementById("book").style.display="block";
+
+  document.getElementById("song1").pause();
+  document.getElementById("song2").play().catch(()=>{});
+}
+
+let current=1;
+
+document.getElementById("book").onclick=()=>{
+  if(current<=5){
+    document.getElementById("p"+current).classList.add("flipped");
+    current++;
+
+    if(current>5){
+      document.getElementById("gift").style.display="block";
+    }
+  }
+};
+
+// FINAL
+document.getElementById("gift").onclick=()=>{
+  document.getElementById("book").style.display="none";
+  document.getElementById("gift").style.display="none";
+
+  document.getElementById("song2").pause();
+  document.getElementById("song3").play().catch(()=>{});
+
+  document.getElementById("love").style.display="block";
+
+  setInterval(()=>{
+    let el=document.createElement("div");
+    el.className="fall";
+    el.innerHTML=Math.random()>0.5?"💗":"🌸";
+    el.style.left=Math.random()*100+"vw";
+    el.style.fontSize="25px";
+    document.body.appendChild(el);
+  },150);
+};
+
+</script>
+
+</body>
+</html>
